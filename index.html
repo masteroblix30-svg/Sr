@@ -23,12 +23,7 @@ h1{font-size:27px;line-height:1.15;margin:0 0 10px;font-weight:900;letter-spacin
 .tag{position:absolute;background:var(--card);color:var(--ink);font-size:12px;font-weight:800;padding:5px 10px;border-radius:99px;box-shadow:var(--sh)}
 .t1{top:14px;left:12px}.t2{bottom:52px;right:10px}.t3{bottom:14px;left:12px}
 .visual.has .tag{display:none}
-.swap{font-size:12px;color:var(--mut);margin:-8px 0 16px}
-.swap summary{cursor:pointer;text-decoration:underline}
-.swap div{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
-.swap input[type=url]{flex:1 1 150px;min-width:0;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:14px}
-.swap label,.swap button{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;cursor:pointer}
-.swap input[type=file]{display:none}
+
 .price{display:flex;align-items:baseline;justify-content:center;gap:12px;margin-bottom:4px}
 .old{color:var(--mut);text-decoration:line-through;font-size:20px}
 .new{font-size:44px;font-weight:900;color:var(--aqua-d);line-height:1}
@@ -77,10 +72,10 @@ footer{background:var(--aqua-d);color:#fff;text-align:center;padding:18px 14px c
 .status.ok{color:#0b7f3a}.status.warn{color:var(--ink)}
 .wa{display:block;text-align:center;margin-top:10px;padding:13px;border-radius:14px;background:#25d366;color:#fff;font-weight:900;text-decoration:none}
 .wa[hidden]{display:none}
-.setup{background:var(--aqua-l);border-radius:16px;padding:14px 16px;font-size:14px;color:var(--ink)}
-.setup summary{cursor:pointer;font-weight:800}
-.setup ol{padding-left:20px;margin:10px 0 0}.setup li{margin-bottom:6px}
+
 .setup code{background:var(--card);padding:1px 6px;border-radius:6px;font-size:13px;word-break:break-all}
+
+.hp-field{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}
 </style>
 </head>
 <body>
@@ -96,6 +91,7 @@ footer{background:var(--aqua-d);color:#fff;text-align:center;padding:18px 14px c
   <div class="price"><span class="old">44,99€</span><span class="new">29,99€</span></div>
   <p class="pnote">IVA y gestión de pedido incluidos • Pagas al recibir en tu domicilio</p>
   <a href="#pedido" class="cta">Pedir ahora • Pagar al recibir</a>
+  <a id="waInq" class="wa" href="#" target="_blank" rel="noopener" hidden>💬 ¿Tienes dudas? Escríbenos por WhatsApp</a>
 </div></header>
 
 <section style="padding-top:10px"><div class="wrap"><div class="trust">
@@ -128,6 +124,7 @@ footer{background:var(--aqua-d);color:#fff;text-align:center;padding:18px 14px c
   <h2>Completa tu pedido</h2>
   <div class="formbox">
     <form id="orderForm" novalidate>
+      <div class="hp-field" aria-hidden="true"><label for="website">No rellenar</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off" autocapitalize="off"></div>
       <label class="f" id="g-nombre">Nombre y apellidos
         <input id="nombre" type="text" autocomplete="name" placeholder="Ej. Laura García Pérez" required>
         <span class="err">Escribe tu nombre y apellidos.</span></label>
@@ -154,7 +151,7 @@ footer{background:var(--aqua-d);color:#fff;text-align:center;padding:18px 14px c
     </form>
 
     <div class="summary" id="summary" role="status" aria-live="polite" tabindex="-1">
-      <h3>✅ ¡Solicitud recibida!</h3>
+      <h3>🧾 Resumen de tu solicitud</h3>
       <div style="color:var(--mut);font-size:14px">Revisa los datos de tu pedido:</div>
       <dl id="sumList"></dl>
       <p class="status warn" id="sendStatus"></p>
@@ -162,17 +159,6 @@ footer{background:var(--aqua-d);color:#fff;text-align:center;padding:18px 14px c
       <button class="cta copy" type="button" id="copyBtn">Copiar resumen del pedido</button>
     </div>
   </div>
-</div></section>
-
-<section style="padding-top:0"><div class="wrap">
-  <a id="waInq" class="wa" href="#" target="_blank" rel="noopener" hidden>💬 ¿Dudas? Escríbenos por WhatsApp</a>
-  <details class="setup" style="margin-top:18px"><summary>File &amp; Setup Info</summary>
-    <ol>
-      <li>Esta página es un único archivo autocontenido: <code>index.html</code> (sin carpetas ni archivos externos).</li>
-      <li>Expórtalo o descárgalo desde Claude con el nombre <code>index.html</code>; en el móvil se guarda en la carpeta <b>Descargas</b>.</li>
-      <li>Súbelo a un hosting: en GitHub Pages (repositorio → Add file → Upload files → Settings → Pages) o arrastrándolo a Vercel/Netlify.</li>
-      <li>En el código, edita <code>GOOGLE_SHEET_WEBHOOK_URL</code> (envío de pedidos a Google Sheets) y <code>WHATSAPP_NUMBER</code> (ej. <code>34600111222</code>, sin + ni espacios).</li>
-    </ol></details>
 </div></section>
 <footer>Atención al cliente • Envíos a España • Pago al recibir</footer>
 
@@ -183,15 +169,23 @@ const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwgceM
   var $=function(i){return document.getElementById(i)};
   /* ====== CONFIGURACIÓN ====== */
   // Webhook de Google Sheets: ver GOOGLE_SHEET_WEBHOOK_URL al inicio del script.
-  var WHATSAPP_NUMBER='';      // Ej.: '34600111222' (prefijo país, sin + ni espacios). Vacío = oculta los botones de WhatsApp.
+  var WHATSAPP_NUMBER='212726053143';      // Ej.: '34600111222' (prefijo país, sin + ni espacios). Vacío = oculta los botones de WhatsApp.
   var SKU='RCOD-NOZIVW8L';
   /* ============================ */
   function waLink(msg){return 'https://wa.me/'+WHATSAPP_NUMBER.replace(/\D/g,'')+'?text='+encodeURIComponent(msg)}
-  if(WHATSAPP_NUMBER.replace(/\D/g,'')){var wi=$('waInq');wi.href=waLink('Hola, tengo una duda sobre el Bebedero Portátil 2 en 1 para Mascotas (380ml) - Ref. '+SKU);wi.hidden=false}
+  if(WHATSAPP_NUMBER.replace(/\D/g,'')){var wi=$('waInq');if(wi){wi.href=waLink('Hola, tengo una duda sobre el Bebedero Portátil 2 en 1 para Mascotas (380ml) - Ref. '+SKU);wi.hidden=false}}
   function setStatus(t,c){var s=$('sendStatus');s.textContent=t;s.className='status '+c}
-  function sendOrder(payload){
-    if(!GOOGLE_SHEET_WEBHOOK_URL){setStatus('Pedido preparado. Copia el resumen para registrarlo.','warn');return}
-    setStatus('Enviando pedido…','warn');
+  var isSending=false;
+  function sendOrder(payload,button){
+    if(!GOOGLE_SHEET_WEBHOOK_URL){
+      setStatus('Pedido preparado, pero no se ha enviado a la tienda. Usa WhatsApp para confirmarlo.','warn');
+      return;
+    }
+    isSending=true;
+    button.disabled=true;
+    button.setAttribute('aria-busy','true');
+    button.textContent='Enviando solicitud…';
+    setStatus('Enviando solicitud…','warn');
     fetch(GOOGLE_SHEET_WEBHOOK_URL,{
       method:'POST',
       mode:'no-cors',
@@ -199,15 +193,19 @@ const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwgceM
       body:JSON.stringify(payload)
     })
       .then(function(){
-        // no-cors returns an opaque response: the browser cannot expose the
-        // HTTP status or response body, so delivery to Sheets cannot be verified here.
-        setStatus('Solicitud enviada. No es posible verificar la recepción en Google Sheets desde esta página. Guarda también el resumen por seguridad.','warn');
+        // no-cors hides the server response: this does NOT prove the order was saved.
+        setStatus('Solicitud transmitida. Aún debe ser revisada y confirmada por nuestro equipo. Si no recibes confirmación, contáctanos por WhatsApp.','warn');
       })
       .catch(function(){
-        setStatus('No se pudo enviar automáticamente. Usa “Copiar resumen del pedido” para no perder el pedido.','warn');
+        setStatus('No se pudo transmitir la solicitud. Envíala por WhatsApp para evitar perderla.','warn');
+      })
+      .then(function(){
+        isSending=false;
+        button.disabled=false;
+        button.removeAttribute('aria-busy');
+        button.textContent='Confirmar solicitud de pedido (Contrarreembolso)';
       });
   }
-  r.readAsDataURL(f)};
 
   var price={1:'29,99€',2:'49,99€'};
   $('qty').onchange=function(){$('tot').textContent=price[this.value];$('lt').textContent=price[this.value];$('lq').textContent=this.value+(this.value==='1'?' ud.':' uds.')};
@@ -224,6 +222,9 @@ const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwgceM
   var text='';
   $('orderForm').addEventListener('submit',function(e){
     e.preventDefault();
+    if(isSending)return;
+    // Silent bot trap: do not submit if the hidden field was filled.
+    if($('website').value.trim()!=='')return;
     var ok=true,first=null;
     Object.keys(rules).forEach(function(k){
       var good=rules[k]($(k).value);
@@ -232,6 +233,10 @@ const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwgceM
     });
     if(!ok){first.focus();return}
     var q=$('qty').value,tot=price[q],color=$('color').value;
+    if((q!=='1'&&q!=='2')||(color!=='Azul'&&color!=='Rosa')){
+      setStatus('Revisa la cantidad y el color seleccionados.','warn');
+      return;
+    }
     var rows=[['Nombre',$('nombre').value.trim()],['Teléfono',$('tel').value.trim()],['Ciudad y CP',$('ciudad').value.trim()],['Dirección',$('dir').value.trim()],['Cantidad',q+(q==='1'?' unidad':' unidades')],['Total',tot+' (pago contrarreembolso)'],['Color',color]];
     $('sumList').innerHTML='';
     rows.forEach(function(r){
@@ -241,9 +246,9 @@ const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwgceM
     });
     text='NUEVO PEDIDO CONTRAREEMBOLSO\nProducto: Bebedero Portátil 2 en 1 para Mascotas (380ml)\n'+rows.map(function(r){return r[0]+': '+r[1]}).join('\n')+'\nColor: '+color;
     $('summary').classList.add('show');
-    var payload={timestamp:new Date().toISOString(),sku:SKU,product:'Bebedero Portátil 2 en 1 para Mascotas (380ml)',color:color,quantity:Math.max(1,parseInt(q,10)||1),total_eur:q==='1'?29.99:49.99,payment_method:'COD',country:'ES',customer_name:$('nombre').value.trim(),phone:$('tel').value.trim(),city_postal:$('ciudad').value.trim(),full_address:$('dir').value.trim()};
+    var orderId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'ORD-'+Date.now()+'-'+Math.random().toString(36).slice(2,10);    var payload={order_id:orderId,website:$('website').value,timestamp:new Date().toISOString(),sku:SKU,product:'Bebedero Portátil 2 en 1 para Mascotas (380ml)',color:color,quantity:Math.max(1,parseInt(q,10)||1),total_eur:q==='1'?29.99:49.99,payment_method:'COD',country:'ES',customer_name:$('nombre').value.trim(),phone:$('tel').value.trim(),city_postal:$('ciudad').value.trim(),full_address:$('dir').value.trim()};
     if(WHATSAPP_NUMBER.replace(/\D/g,'')){var wo=$('waOrder');wo.href=waLink(text);wo.hidden=false}
-    sendOrder(payload);
+    sendOrder(payload,$('orderForm').querySelector('button[type=submit]'));
     $('summary').scrollIntoView({behavior:'smooth',block:'center'});
   });
 
